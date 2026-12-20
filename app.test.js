@@ -291,7 +291,7 @@ describe('POST /users - registration API', () => {
   test.each(cases)('%s', async (_title, body, valid) => {
     const response = await request(app).post('/users').send(body);
     expect(response.statusCode).toBe(valid ? 200 : 400);
-    expect(response.headers['content-type']).toMatch(/application\\/json/);
+    expect(response.headers["content-type"]).toContain("application/json");
     if (valid) {
       expect(response.body).toEqual({ userId: '1', message: 'Valid User' });
     } else {
