@@ -4,7 +4,7 @@ const validateUsername = require('./validation/validateUsername');
 const validatePassword = require('./validation/validatePassword');
 jest.mock('./validation/validateEmail', () => jest.fn((email) => {
   if (!email || typeof email !== 'string') return false;
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/i.test(email);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email);
 }));
 const validateEmail = require('./validation/validateEmail');
 const app = createApp(validateUsername, validatePassword, validateEmail);
@@ -295,7 +295,7 @@ describe('POST /users - registration API', () => {
   test.each(cases)('%s', async (_title, body, valid) => {
     const response = await request(app).post('/users').send(body);
     expect(response.statusCode).toBe(valid ? 200 : 400);
-    expect(response.headers['content-type']).toMatch(/application\\/json/);
+    expect(response.headers["content-type"]).toContain("application/json");
     if (valid) {
       expect(response.body).toEqual({ userId: '1', message: 'Valid User' });
     } else {
