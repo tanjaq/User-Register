@@ -1,29 +1,25 @@
 function createApp(validateUsername, validatePassword, validateEmail) {
-    const express = require('express')
-    const cors = require('cors')
+  const express = require('express');
+  const cors = require('cors');
 
-    const app = express()
+  const app = express();
+  app.use(express.json());
+  app.use(cors());
+  app.use(express.static(__dirname + '/public'));
 
-    app.use(express.json())
-    app.use(cors())
+  app.post('/users', async (req, res) => {
+    const { username, password, email } = req.body || {};
 
-    app.use(express.static(__dirname + '/public'));
+    const validUsername = typeof username === 'string' && validateUsername(username);
+    const validPassword = typeof password === 'string' && validatePassword(password);
+    const validEmail = typeof email === 'string' && validateEmail(email);
 
-    app.post('/users', async(req, res) => {
-      const { username, password, email } = req.body
+    if (validUsername && validPassword && validEmail) {
+      return res.status(200).json({ userId: '1', message: 'Valid User' });
+    }
+    return res.status(400).json({ error: 'Invalid User' });
+  });
 
-      const validUsername = validateUsername(username)
-      const validPassword = validatePassword(password)
-      const validEmail =  validateEmail(email)
-
-      if (validUsername && validPassword && validEmail) {
-        res.send({userId: '1', message: "Valid User"})
-      } else {
-        res.status(400).send({error: "Invalid User"})
-      }
-    })
-
-    return app
+  return app;
 }
-
 module.exports = createApp;
